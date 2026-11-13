@@ -8,7 +8,7 @@
     <FAMILY>Business/Google</FAMILY> 
   </FAMILIES>  
   <DOCUMENTATION> 
-    <URL/> 
+    <URL>https://github.com/jlolling/talendcomp_tGoogleAnalytics4Input</URL> 
   </DOCUMENTATION>  
   <CONNECTORS> 
     <CONNECTOR CTYPE="FLOW" MAX_INPUT="0" MAX_OUTPUT="1" LINE_STYLE="1" SHOW_IF="NORMALIZED_OUTPUT == 'false'"/>  
