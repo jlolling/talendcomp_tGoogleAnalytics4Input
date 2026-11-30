@@ -10,6 +10,10 @@ Differences to the former component (tGoogleAnalyticsInput):
 * The API currently does not provide the information about sampling
 * Segments works completely different and cannot currently addressed in the reports (perhaps because of the beta state) 
 
+## Compatibility
+The component works with Talend Studio and with [Talaxie](https://talaxie.github.io/), the open source alternative to Talend Studio.
+Since version 2.7 the component is built for Java 17 and therefore needs a Studio and job runtime with Java 17 (Talend 8 or Talaxie).
+
 Here the documentation: https://github.com/jlolling/talendcomp_tGoogleAnalytics4Input/blob/master/doc/tGoogleAnalytics4Input.pdf
 
 [Help page to download and install custom components](https://jan-lolling.de/) 
