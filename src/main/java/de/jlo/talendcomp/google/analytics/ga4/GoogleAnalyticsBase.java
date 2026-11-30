@@ -74,7 +74,12 @@ public class GoogleAnalyticsBase {
 		if (jsonAuthFile == null) {
 			throw new Exception("json credential file is not set");
 		}
-		GoogleCredentials credentials = GoogleCredentials.fromStream(new FileInputStream(jsonAuthFile));
+		GoogleCredentials credentials = null;
+		try (FileInputStream in = new FileInputStream(jsonAuthFile)) {
+			credentials = GoogleCredentials.fromStream(in);
+		}
+		// close a client from a previous initialization, otherwise its channel leaks
+		shutdownAnalyticsClient();
 		BetaAnalyticsDataSettings betaAnalyticsDataSettings = BetaAnalyticsDataSettings.newBuilder()
 				.setCredentialsProvider(FixedCredentialsProvider.create(credentials))
 				.build();
@@ -149,7 +154,10 @@ public class GoogleAnalyticsBase {
 		return timeoutInSeconds;
 	}
 
-	public void close() {
+	/**
+	 * Shuts down the analytics client (if any) and waits until it is terminated.
+	 */
+	private void shutdownAnalyticsClient() {
 		if (analyticsDataClient != null) {
 			info("Close analytics client...");
 			try {
@@ -162,7 +170,12 @@ public class GoogleAnalyticsBase {
 			} catch (Throwable t) {
 				warn("Shutdown analytics client interrupted or failed: " + t.getMessage(), t);
 			}
+			analyticsDataClient = null;
 		}
+	}
+
+	public void close() {
+		shutdownAnalyticsClient();
 		info("Shutdown analytics client finished");
 	}
 

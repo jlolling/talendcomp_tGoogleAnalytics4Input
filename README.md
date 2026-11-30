@@ -10,6 +10,44 @@ Differences to the former component (tGoogleAnalyticsInput):
 * The API currently does not provide the information about sampling
 * Segments works completely different and cannot currently addressed in the reports (perhaps because of the beta state) 
 
+## Compatibility
+The component works with Talend Studio and with [Talaxie](https://talaxie.github.io/), the open source alternative to Talend Studio.
+Since version 2.7 the component is built for Java 17 and therefore needs a Studio and job runtime with Java 17 (Talend 8 or Talaxie).
+
 Here the documentation: https://github.com/jlolling/talendcomp_tGoogleAnalytics4Input/blob/master/doc/tGoogleAnalytics4Input.pdf
 
-[Help page to download and install custom components](https://jan-lolling.de/) 
+[Help page to download and install custom components](https://jan-lolling.de/)
+
+## Running the tests
+The JUnit test `TestGoogleAnalyticsInput` runs real requests against the Google Analytics 4 API. It needs a Google service account (or user) JSON key file with read access to a GA4 property.
+
+The settings are read from the file `ga4_input_test.properties` in your home directory. The tests of tGoogleAnalytics4Input and tGoogleAnalytics4Management share this file. This project needs all required keys; the filter keys, `fetch.size` and `timeout.seconds` are optional.
+If the file does not exist, the tests are skipped and the build still succeeds.
+
+Example `~/ga4_input_test.properties` (a template is in `src/test/resources/ga4_input_test.properties.example`):
+
+```properties
+# required (used by both projects)
+credential.file=/path/to/service-account.json
+
+# used only by tGoogleAnalytics4Input
+property.id=123456789
+start.date=2026-01-01
+end.date=2026-01-31
+dimensions=country
+metrics=my_value = activeUsers/2
+dimension.filters=country!=United States
+metric.filters=my_value>1
+fetch.size=0
+timeout.seconds=240
+```
+
+Run the tests:
+
+```bash
+mvn test                                                   # uses ~/ga4_input_test.properties
+mvn test -Dga4.test.properties=/path/to/other.properties   # uses another file
+mvn package -DskipTests                                    # build without calling the API
+```
+
+The test passes if the query returns at least one record, read as plain records and as normalized records.
