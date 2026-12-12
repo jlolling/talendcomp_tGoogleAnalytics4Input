@@ -14,7 +14,10 @@ Differences to the former component (tGoogleAnalyticsInput):
 The component works with Talend Studio and with [Talaxie](https://talaxie.github.io/), the open source alternative to Talend Studio.
 Since version 2.8 the component is built for Java 17 and therefore needs a Studio and job runtime with Java 17 (Talend 8 or Talaxie).
 
-Here the documentation: https://github.com/jlolling/talendcomp_tGoogleAnalytics4Input/blob/master/doc/tGoogleAnalytics4Input.pdf
+## Documentation
+
+- [tGoogleAnalytics4Input](doc/tGoogleAnalytics4Input.md): settings, filters, output modes, scenarios
+- Related: [tGoogleAnalytics4Management](https://github.com/jlolling/talendcomp_tGoogleAnalytics4Management/blob/master/doc/tGoogleAnalytics4Management.md) reads accounts, properties, dimensions and metrics
 
 [Help page to download and install custom components](https://jan-lolling.de/)
 
