@@ -98,6 +98,26 @@ public class TestGoogleAnalyticsInput {
 		assertTrue("No plain records received", countRecords > 0);
 	}
 
+	/**
+	 * A client kept for iterations is closed at the end of a run (or by an older job).
+	 * The next query must initialize it again instead of failing.
+	 */
+	@Test
+	public void testQueryAgainAfterClose() throws Exception {
+		gi.executeQuery();
+		while (gi.hasNextPlainRecord()) {
+			gi.getNextPlainRecord();
+		}
+		gi.close();
+		gi.executeQuery();
+		int countRecords = 0;
+		while (gi.hasNextPlainRecord()) {
+			gi.getNextPlainRecord();
+			countRecords++;
+		}
+		assertTrue("No plain records received after close", countRecords > 0);
+	}
+
 	@Test
 	public void testFetchNormalizedData() throws Exception {
 		gi.executeQuery();

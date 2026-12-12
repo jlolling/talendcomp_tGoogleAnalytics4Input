@@ -18,6 +18,7 @@ package de.jlo.talendcomp.google.analytics.ga4;
 import java.io.File;
 import java.io.FileInputStream;
 import java.text.ParseException;
+import java.time.Duration;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -80,10 +81,38 @@ public class GoogleAnalyticsBase {
 		}
 		// close a client from a previous initialization, otherwise its channel leaks
 		shutdownAnalyticsClient();
-		BetaAnalyticsDataSettings betaAnalyticsDataSettings = BetaAnalyticsDataSettings.newBuilder()
-				.setCredentialsProvider(FixedCredentialsProvider.create(credentials))
-				.build();
-		analyticsDataClient = BetaAnalyticsDataClient.create(betaAnalyticsDataSettings);
+		analyticsDataClient = BetaAnalyticsDataClient.create(buildSettings(credentials, timeoutInSeconds));
+	}
+
+	/**
+	 * Builds the client settings. A timeout > 0 replaces the default timeouts of the report requests.
+	 *
+	 * @param credentials the credentials
+	 * @param timeoutInSeconds timeout for one report request including the retries of the client library
+	 * @return the settings
+	 * @throws Exception if the settings cannot be built
+	 */
+	static BetaAnalyticsDataSettings buildSettings(GoogleCredentials credentials, int timeoutInSeconds) throws Exception {
+		BetaAnalyticsDataSettings.Builder builder = BetaAnalyticsDataSettings.newBuilder()
+				.setCredentialsProvider(FixedCredentialsProvider.create(credentials));
+		if (timeoutInSeconds > 0) {
+			builder.runReportSettings().setRetrySettings(
+					builder.runReportSettings().getRetrySettings().toBuilder()
+						.setLogicalTimeout(Duration.ofSeconds(timeoutInSeconds))
+						.build());
+		}
+		return builder.build();
+	}
+
+	/**
+	 * Initializes the client again if it has been closed before, e.g. a client kept for iterations.
+	 *
+	 * @throws Exception if the initialization fails
+	 */
+	protected void ensureAnalyticsClient() throws Exception {
+		if (analyticsDataClient == null || analyticsDataClient.isShutdown()) {
+			initializeAnalyticsClient();
+		}
 	}
 	
 	public Date getCurrentDate() throws ParseException {

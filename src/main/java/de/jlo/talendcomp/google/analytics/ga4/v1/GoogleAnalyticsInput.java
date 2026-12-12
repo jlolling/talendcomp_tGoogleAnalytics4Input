@@ -244,6 +244,7 @@ public class GoogleAnalyticsInput extends GoogleAnalyticsBase {
 	private String errorMessage = null;
 	
 	private void doExecute() throws Exception {
+		ensureAnalyticsClient();
 		reportRequest = reportRequestBuilder.build();
 		response = null;
 		int waitTime = 1000;

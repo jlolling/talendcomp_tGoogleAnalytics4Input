@@ -16,6 +16,7 @@
 	}
     boolean dieOnError = "true".equals(ElementParameterParser.getValue(node, "__DIE_ON_ERROR__"));
 	boolean normalizedFlows = "true".equals(ElementParameterParser.getValue(node, "__NORMALIZED_OUTPUT__"));
+	boolean keepClient = "true".equals(ElementParameterParser.getValue(node, "__KEEP_CLIENT__"));
 %>
 <% if (normalizedFlows == false) { %>
 <%  if (maxRows > 0) { %>
@@ -40,5 +41,7 @@
 	globalMap.put("<%=cid%>_NB_LINE", countLines_<%=cid%>);
 <% } %>    
 	globalMap.put("<%=cid%>_TOTAL_AFFECTED_ROWS", <%=cid%>_totalAffectedRows);
+<% if (keepClient == false) { %>
 	<%=cid%>.close();
+<% } %>
 	
