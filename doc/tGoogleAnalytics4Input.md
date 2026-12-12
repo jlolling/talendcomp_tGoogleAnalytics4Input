@@ -64,33 +64,43 @@ Talend component to read reports from Google Analytics 4 (GA4) through the Googl
 
 ## Basic settings
 
-| Setting (UI label) | Internal name | Required | Default | Description |
-|---|---|---|---|---|
-| Key File (\*.json) | `JSON_KEY_FILE` | yes | – | Path to the JSON key file (see [Prerequisites](#prerequisites)). The component fails at once if the file cannot be read. |
-| GA4 Property-ID | `PROPERTY_ID` | yes | – | Numeric GA4 property ID. Can be given as number (`310976591`, Integer or Long) or as String (`"310976591"`). Values with fewer than 5 characters are rejected. |
-| Start Date | `START_DATE` | yes | – | First day of the report as String `"yyyy-MM-dd"`. |
-| End Date | `END_DATE` | yes | – | Last day of the report (inclusive) as String `"yyyy-MM-dd"`. For one day use the same value as the start date. Relative values of the API such as `"yesterday"` or `"7daysAgo"` are **not** possible, because the component parses this value as date. |
-| Dimensions | `DIMENSIONS` | no | – | Comma separated list of dimension API names, for example `"date,country,customEvent:shop_id"`. See [Dimensions and metrics](#dimensions-and-metrics). |
-| Metrics | `METRICS` | yes | – | Comma separated list of metric API names or calculated metrics, for example `"activeUsers,sessions"`. |
-| Dimension Filters | `DIMENSION_FILTERS` | no | – | Filter on dimension values. See [Filters](#filters). |
-| Metric Filters | `METRIC_FILTERS` | no | – | Filter on metric values. See [Filters](#filters). |
-| Sort By | `SORTS` | no | – | Comma separated list of dimensions to sort by, `-` in front for descending. See [Sorting](#sorting). |
-| Normalized output flows | `NORMALIZED_OUTPUT` | no | false | Off: one flat output flow. On: two output flows *Dimensions* and *Metrics*. See [Normalized output](#normalized-output). |
-| Exclude date dimension and provide value as return value | `DENORMALIZE_DATE` | no | false | Only with normalized output. Removes the dimension `date` from the dimension flow and provides its value as `CURRENT_DATE` instead. |
-| Schema | `SCHEMA` | no | – | Schema of the flat output flow (connector `FLOW`), defined by you. Only visible without normalized output. See [Flat output and its schema](#flat-output-and-its-schema). |
-| Schema Dimensions | `SCHEMA_DIMENSIONS` | | fixed | Read-only schema of the flow *Dimensions*. Only visible with normalized output. See [Normalized output](#normalized-output). |
-| Schema Metrics | `SCHEMA_METRICS` | | fixed | Read-only schema of the flow *Metrics*. Only visible with normalized output. See [Normalized output](#normalized-output). |
-| Die on Error | `DIE_ON_ERROR` | no | **true** | On: an error stops the job. Off: the error is printed, `ERROR_MESSAGE` and `ERROR_CODE` are set, and the component stops reading. |
+The column *Input* names the kind of field:
+
+| Input | Meaning |
+|---|---|
+| **Java code** (type) | Text field. The content is put into the generated job code as a Java expression of the given type: text in double quotes (`"country"`), numbers without. Context variables, `globalMap` values and method calls are possible (`context.my_value`). Optional fields can stay empty. |
+| **Check box** | On or off. |
+| **Schema** | Columns of an output flow. |
+
+Check boxes and schemas are fixed when the job code is generated and cannot be set by a context variable. Some fields are only visible under the conditions given in their description.
+
+| Setting (UI label) | Internal name | Input | Required | Default | Description |
+|---|---|---|---|---|---|
+| Key File (\*.json) | `JSON_KEY_FILE` | Java code (String, file path) | yes | – | Path to the JSON key file (see [Prerequisites](#prerequisites)). The component fails at once if the file cannot be read. |
+| GA4 Property-ID | `PROPERTY_ID` | Java code (String, Integer or Long) | yes | – | Numeric GA4 property ID. Can be given as number (`310976591`), as String (`"310976591"`) or as an Integer or Long variable. A number above 2147483647 needs the suffix `L` (`12345678901L`) or quotes. Values with fewer than 5 characters are rejected. |
+| Start Date | `START_DATE` | Java code (String or Date) | yes | – | First day of the report as String `"yyyy-MM-dd"` or as `java.util.Date` (for example `TalendDate.addDate(TalendDate.getCurrentDate(), -1, "dd")`). |
+| End Date | `END_DATE` | Java code (String or Date) | yes | – | Last day of the report (inclusive) as String `"yyyy-MM-dd"` or as `java.util.Date`. For one day use the same value as the start date. Relative values of the API such as `"yesterday"` or `"7daysAgo"` are **not** possible, because the component parses this value as date. |
+| Dimensions | `DIMENSIONS` | Java code (String) | no | – | Comma separated list of dimension API names, for example `"date,country,customEvent:shop_id"`. See [Dimensions and metrics](#dimensions-and-metrics). |
+| Metrics | `METRICS` | Java code (String) | yes | – | Comma separated list of metric API names or calculated metrics, for example `"activeUsers,sessions"`. |
+| Dimension Filters | `DIMENSION_FILTERS` | Java code (String) | no | – | Filter on dimension values. See [Filters](#filters). |
+| Metric Filters | `METRIC_FILTERS` | Java code (String) | no | – | Filter on metric values. See [Filters](#filters). |
+| Sort By | `SORTS` | Java code (String) | no | – | Comma separated list of dimensions to sort by, `-` in front for descending. See [Sorting](#sorting). |
+| Normalized output flows | `NORMALIZED_OUTPUT` | Check box | no | false | Off: one flat output flow. On: two output flows *Dimensions* and *Metrics*. See [Normalized output](#normalized-output). |
+| Exclude date dimension and provide value as return value | `DENORMALIZE_DATE` | Check box | no | false | Only with normalized output. Removes the dimension `date` from the dimension flow and provides its value as `CURRENT_DATE` instead. |
+| Schema | `SCHEMA` | Schema | no | – | Schema of the flat output flow (connector `FLOW`), defined by you. Only visible without normalized output. See [Flat output and its schema](#flat-output-and-its-schema). |
+| Schema Dimensions | `SCHEMA_DIMENSIONS` | Schema | | fixed | Read-only schema of the flow *Dimensions*. Only visible with normalized output. See [Normalized output](#normalized-output). |
+| Schema Metrics | `SCHEMA_METRICS` | Schema | | fixed | Read-only schema of the flow *Metrics*. Only visible with normalized output. See [Normalized output](#normalized-output). |
+| Die on Error | `DIE_ON_ERROR` | Check box | no | **true** | On: an error stops the job. Off: the error is printed, `ERROR_MESSAGE` and `ERROR_CODE` are set, and the component stops reading. |
 
 ## Advanced settings
 
-| Setting (UI label) | Internal name | Default | Description |
-|---|---|---|---|
-| Max attempts in case of errors | `MAX_ATTEMPTS` | `5` | How many times a request is sent before the component gives up. See [Paging, retries and error handling](#paging-retries-and-error-handling). |
-| Timeout in s | `TIMEOUT_IN_SEC` | `240` | Maximum time for one request (one page) including the internal retries of the Google client library. When it is exceeded, the request fails with `DEADLINE_EXCEEDED` and the component retries it (see [Paging, retries and error handling](#paging-retries-and-error-handling)). Empty or `0` keeps the defaults of the client library. |
-| Max. rows (empty or 0 for no limit which means also no pagination) | `FETCH_SIZE` | `1000` | Page size: the number of rows requested per API call. Despite the label, empty or `0` means 10000 rows per call, and paging still happens. It is **not** a limit for the whole result: the component always reads all rows of the report. The API accepts at most 250000 rows per call. For large reports a higher value (for example `10000` to `100000`) saves requests and quota. |
-| Locale for Numbers (2-char-ISO code) | `NUMBERFORMAT_LOCALE` | `"en"` | Locale to parse numeric values into non-String columns of the flat schema. The API returns numbers with `.` as decimal separator and without grouping, so keep `"en"`. |
-| Keep client for repeated processing | `KEEP_CLIENT` | **true** | Keeps the authenticated client open and reuses it when the same component runs again in the same job execution, for example in a `tFlowToIterate` loop. This saves one login per iteration. The client stays open until the job ends. Off: the client is created and closed in every run. A child job started with `tRunJob` is a new job execution and creates its own client. |
+| Setting (UI label) | Internal name | Input | Default | Description |
+|---|---|---|---|---|
+| Max attempts in case of errors | `MAX_ATTEMPTS` | Java code (Integer) | `5` | How many times a request is sent before the component gives up. See [Paging, retries and error handling](#paging-retries-and-error-handling). |
+| Timeout in s | `TIMEOUT_IN_SEC` | Java code (int) | `240` | Maximum time for one request (one page) including the internal retries of the Google client library. When it is exceeded, the request fails with `DEADLINE_EXCEEDED` and the component retries it (see [Paging, retries and error handling](#paging-retries-and-error-handling)). Empty or `0` keeps the defaults of the client library. |
+| Max. rows (empty or 0 for no limit which means also no pagination) | `FETCH_SIZE` | Java code (Integer) | `1000` | Page size: the number of rows requested per API call. Despite the label, empty or `0` means 10000 rows per call, and paging still happens. It is **not** a limit for the whole result: the component always reads all rows of the report. The API accepts at most 250000 rows per call. For large reports a higher value (for example `10000` to `100000`) saves requests and quota. |
+| Locale for Numbers (2-char-ISO code) | `NUMBERFORMAT_LOCALE` | Java code (String), see description | `"en"` | Locale to parse numeric values into non-String columns of the flat schema. The API returns numbers with `.` as decimal separator and without grouping, so keep `"en"`. Without leading `"` the text is taken as it is (`en` becomes `"en"`); a context variable therefore must be written as `"" + context.locale`. |
+| Keep client for repeated processing | `KEEP_CLIENT` | Check box | **true** | Keeps the authenticated client open and reuses it when the same component runs again in the same job execution, for example in a `tFlowToIterate` loop. This saves one login per iteration. The client stays open until the job ends. Off: the client is created and closed in every run. A child job started with `tRunJob` is a new job execution and creates its own client. |
 
 ## Dimensions and metrics
 
