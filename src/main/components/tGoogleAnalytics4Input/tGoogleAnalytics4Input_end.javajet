@@ -9,22 +9,10 @@
     CodeGeneratorArgument codeGenArgument = (CodeGeneratorArgument) argument;
     INode node = (INode) codeGenArgument.getArgument();
     String cid = node.getUniqueName(); 
-	String maxRowsStr = ElementParameterParser.getValue(node, "__MAX_ROWS__");
-	int maxRows = 0;
-	if (maxRowsStr != null && maxRowsStr.isEmpty() == false) {
-		maxRows = Integer.parseInt(maxRowsStr);
-	}
     boolean dieOnError = "true".equals(ElementParameterParser.getValue(node, "__DIE_ON_ERROR__"));
 	boolean normalizedFlows = "true".equals(ElementParameterParser.getValue(node, "__NORMALIZED_OUTPUT__"));
 	boolean keepClient = "true".equals(ElementParameterParser.getValue(node, "__KEEP_CLIENT__"));
 %>
-<% if (normalizedFlows == false) { %>
-<%  if (maxRows > 0) { %>
-       if (countLines_<%=cid%> >= <%=maxRows%>) {
-           break;
-       }
-<%  } %>
-<% } %>    
 	} // close while from output connection of <%=cid%>
 	int <%=cid%>_totalAffectedRows = 0;
 	try {
