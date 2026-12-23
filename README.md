@@ -11,7 +11,7 @@ Differences to the former component (tGoogleAnalyticsInput):
 * Segments works completely different and cannot currently addressed in the reports (perhaps because of the beta state) 
 
 ## Compatibility
-The component works with Talend Studio and with [Talaxie](https://talaxie.github.io/), the open source alternative to Talend Studio.
+The component works with Talend Studio and with [Talaxie](https://talaxie.github.io/) ([talaxie.deilink.fr](https://talaxie.deilink.fr)), the open source alternative to Talend Studio.
 Since version 2.8 the component is built for Java 17 and therefore needs a Studio and job runtime with Java 17 (Talend 8 or Talaxie).
 
 ## Documentation
